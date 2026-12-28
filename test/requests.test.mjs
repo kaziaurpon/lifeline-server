@@ -52,3 +52,11 @@ test("demo search returns matching active donor fields", async () => {
     assert.equal("email" in r, false);
   }
 });
+
+import {requestInputSchema} from "../dist/modules/requests/validation.js";
+test("request form validates dates, times and blood groups",()=>{
+ const request={recipientName:"Demo Recipient",district:"Dhaka",upazila:"Dhamrai",hospital:"Demo Hospital",address:"Demo Road",bloodGroup:"A+",date:"2027-01-15",time:"10:30",message:"Scheduled procedure"};
+ assert.equal(requestInputSchema.safeParse(request).success,true);
+ assert.equal(requestInputSchema.safeParse({...request,time:"29:30"}).success,false);
+ assert.equal(requestInputSchema.safeParse({...request,date:"2027-02-30"}).success,false);
+});
