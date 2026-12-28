@@ -15,3 +15,10 @@ export function database(): Promise<Db> {
   }
   return connection;
 }
+
+export async function closeDatabase() {
+  if (!connection) return;
+  const current = connection;
+  connection = undefined;
+  await (await current).client.close();
+}

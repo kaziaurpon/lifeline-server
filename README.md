@@ -44,4 +44,8 @@ Bangladesh location data is from [nuhil/bangladesh-geocode](https://github.com/n
 
 ## Unconnected services
 
-The request workflow includes conditional acceptance and status updates. The funding service creates Stripe test sessions and records paid sessions once. The image service uploads avatar bytes to imageBB. These functions are not exposed as API endpoints. Live MongoDB, Stripe and imageBB calls have not been tested.
+The request workflow includes conditional acceptance and status updates. The funding service creates Stripe test sessions and records paid sessions once. The image service uploads avatar bytes to imageBB. These functions are not exposed as API endpoints. Local MongoDB integration passed. Live Atlas, Stripe and imageBB calls have not been tested.
+
+## Local MongoDB integration test
+
+Run `npm run test:integration` from the server directory. The first run downloads a MongoDB binary into the ignored `.cache/mongodb` directory and requires network access. The test starts a temporary local database and checks request transitions, concurrent acceptance, contact persistence, donor search and funding listing.
