@@ -4,7 +4,7 @@ An Express and TypeScript API for the Lifeline blood donation preview. It serves
 
 ## Status
 
-The API is a development preview. Account authentication, role enforcement, donation mutation endpoints, Stripe Checkout and imageBB uploads are not implemented. Do not use this API with real patient data until those integrations and operational requirements are completed.
+The API is a development preview. Account authentication and role enforcement are not implemented. Request workflow, Stripe test checkout and imageBB service functions exist, but their private API routes and account integration are not connected. Do not use this API with real patient data until those integrations and operational requirements are completed.
 
 Live URL and repository URL have not been created.
 
@@ -41,3 +41,7 @@ Vercel recognizes `src/index.ts` and its default Express export. Configure the d
 ## Data attribution
 
 Bangladesh location data is from [nuhil/bangladesh-geocode](https://github.com/nuhil/bangladesh-geocode). See `data/LICENSE-bangladesh-geocode.txt`.
+
+## Unconnected services
+
+The request workflow includes conditional acceptance and status updates. The funding service creates Stripe test sessions and records paid sessions once. The image service uploads avatar bytes to imageBB. These functions are not exposed as API endpoints. Live MongoDB, Stripe and imageBB calls have not been tested.
