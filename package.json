@@ -1,0 +1,28 @@
+{
+  "name": "lifeline-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --import tsx --watch src/index.ts",
+    "build": "tsc",
+    "start": "node --env-file-if-exists=.env dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "seed": "node --env-file-if-exists=.env scripts/seed.mjs"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "mongodb": "7.9.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "tsx": "4.23.15",
+    "@types/node": "24.19.1",
+    "@types/express": "5.0.6",
+    "eslint": "9.39.5",
+    "typescript-eslint": "8.73.0"
+  }
+}
