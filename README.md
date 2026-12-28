@@ -1,0 +1,43 @@
+# Lifeline Server
+
+An Express and TypeScript API for the Lifeline blood donation preview. It serves pending requests, searches active donor profiles, saves contact messages and can answer general donation questions through Gemini.
+
+## Status
+
+The API is a development preview. Account authentication, role enforcement, donation mutation endpoints, Stripe Checkout and imageBB uploads are not implemented. Do not use this API with real patient data until those integrations and operational requirements are completed.
+
+Live URL and repository URL have not been created.
+
+## Packages
+
+Express, MongoDB Node.js driver, Zod, TypeScript, tsx, ESLint and Node.js test runner.
+
+## Local setup
+
+Use Node.js 24 and npm.
+
+1. Run `npm ci --legacy-peer-deps`.
+2. Copy `.env.example` to `.env`.
+3. Set `MONGODB_URI` and `MONGODB_DB` if using a database. Without a URI the API reads fictional sample data and saves contact messages to `local-data/contacts.jsonl` locally.
+4. Set `GEMINI_API_KEY` if using the guide. It displays a friendly unavailable message when the key is absent.
+5. Run `npm run dev`. The default port is 4000.
+
+## Checks
+
+Run `npm run lint`, `npm run typecheck`, `npm run build` and `npm test`. Run `node scripts/seed.mjs --dry-run` to inspect the fictional seed counts. With a configured database, `npm run seed` inserts missing fictional profiles and requests. It does not create login credentials.
+
+## API
+
+- `GET /api/health` returns the health response.
+- `GET /api/requests` lists pending public request fields.
+- `POST /api/requests/search` accepts bloodGroup, district and upazila.
+- `POST /api/contact` accepts name, email and message.
+- `POST /api/chat` accepts a message.
+
+## Deployment
+
+Vercel recognizes `src/index.ts` and its default Express export. Configure the database and Gemini environment values in the project dashboard. Local file storage is unavailable on Vercel, so contact submissions require MongoDB. The in-memory Gemini usage counter is per instance and is not a distributed quota.
+
+## Data attribution
+
+Bangladesh location data is from [nuhil/bangladesh-geocode](https://github.com/nuhil/bangladesh-geocode). See `data/LICENSE-bangladesh-geocode.txt`.
