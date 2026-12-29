@@ -1,5 +1,0 @@
-[
- {"id":"LL-1042","recipientName":"Nusrat Jahan","district":"Dhaka","upazila":"Dhamrai","hospital":"Dhamrai Health Centre","address":"Dhamrai, Dhaka","bloodGroup":"A+","date":"2027-01-05","time":"10:30","message":"Blood needed for a scheduled procedure. Please contact the requester if you can help.","requesterName":"Farhan Ahmed","requesterEmail":"farhan@example.com","status":"pending"},
- {"id":"LL-1043","recipientName":"Mahmud Hasan","district":"Chattogram","upazila":"Patiya","hospital":"Patiya Medical Centre","address":"Patiya, Chattogram","bloodGroup":"O-","date":"2027-01-06","time":"14:00","message":"A donor is needed for a planned treatment.","requesterName":"Sadia Rahman","requesterEmail":"sadia@example.com","status":"pending"},
- {"id":"LL-1044","recipientName":"Rina Akter","district":"Rajshahi","upazila":"Paba","hospital":"Rajshahi Medical College Hospital","address":"Rajshahi","bloodGroup":"B+","date":"2027-01-07","time":"09:00","message":"Seeking a donor for a scheduled operation.","requesterName":"Farhan Ahmed","requesterEmail":"farhan@example.com","status":"pending"}
-]

@@ -10,7 +10,6 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test": "npm run build && node --test test/*.test.mjs",
-    "seed": "node --env-file-if-exists=.env scripts/seed.mjs",
     "test:integration": "npm run build && node --test test/mongodb.integration.mjs"
   },
   "dependencies": {

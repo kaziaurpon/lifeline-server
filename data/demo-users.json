@@ -1,7 +1,0 @@
-[
- {"name":"Farhan Ahmed","email":"farhan@example.com","district":"Dhaka","upazila":"Dhamrai","bloodGroup":"A+","role":"donor","status":"active"},
- {"name":"Sadia Rahman","email":"sadia@example.com","district":"Chattogram","upazila":"Patiya","bloodGroup":"O-","role":"volunteer","status":"active"},
- {"name":"Nabila Islam","email":"nabila@example.com","district":"Rajshahi","upazila":"Paba","bloodGroup":"B+","role":"admin","status":"active"},
- {"name":"Rafi Karim","email":"rafi@example.com","district":"Dhaka","upazila":"Dhamrai","bloodGroup":"AB+","role":"donor","status":"blocked"},
- {"name":"Samira Noor","email":"samira@example.com","district":"Dhaka","upazila":"Dhamrai","bloodGroup":"A+","role":"donor","status":"active"}
-]
