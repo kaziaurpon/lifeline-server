@@ -4,7 +4,7 @@ An Express and TypeScript API for the Lifeline blood donation preview. It serves
 
 ## Status
 
-The API is a development preview. Account authentication and role enforcement are not implemented. Request workflow, Stripe test checkout and imageBB service functions exist, but their private API routes and account integration are not connected. Do not use this API with real patient data until those integrations and operational requirements are completed.
+Public requests and donor search require MongoDB. The fictional seed and funding preview routes have been removed. Request workflow and image service functions exist, but the public API listed below does not provide the complete dashboard workflow. Account integration and live external services require separate verification.
 
 [Live API](https://lifeline-server-eta.vercel.app) · [GitHub repository](https://github.com/kaziaurpon/lifeline-server)
 
@@ -18,13 +18,13 @@ Use Node.js 24 and npm.
 
 1. Run `npm ci --legacy-peer-deps`.
 2. Copy `.env.example` to `.env`.
-3. Set `MONGODB_URI` and `MONGODB_DB` if using a database. Without a URI the API reads fictional sample data and saves contact messages to `local-data/contacts.jsonl` locally.
+3. Set `MONGODB_URI` and `MONGODB_DB` for database-backed requests and donor search.
 4. Set `GEMINI_API_KEY` if using the guide. It displays a friendly unavailable message when the key is absent.
 5. Run `npm run dev`. The default port is 4000.
 
 ## Checks
 
-Run `npm run lint`, `npm run typecheck`, `npm run build` and `npm test`. Run `node scripts/seed.mjs --dry-run` to inspect the fictional seed counts. With a configured database, `npm run seed` inserts missing fictional profiles and requests. It does not create login credentials.
+Run `npm run lint`, `npm run typecheck`, `npm run build` and `npm test`.
 
 ## API
 
