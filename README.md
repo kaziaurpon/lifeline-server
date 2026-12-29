@@ -6,7 +6,7 @@ An Express and TypeScript API for the Lifeline blood donation preview. It serves
 
 The API is a development preview. Account authentication and role enforcement are not implemented. Request workflow, Stripe test checkout and imageBB service functions exist, but their private API routes and account integration are not connected. Do not use this API with real patient data until those integrations and operational requirements are completed.
 
-Live URL and repository URL have not been created.
+[Live API](https://lifeline-server-eta.vercel.app) · [GitHub repository](https://github.com/kaziaurpon/lifeline-server)
 
 ## Packages
 
