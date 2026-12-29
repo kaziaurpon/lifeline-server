@@ -7,12 +7,14 @@ import { ZodError } from "zod";
 import { requestsRouter } from "./modules/requests/route.js";
 import { contactRouter } from "./modules/contact/route.js";
 import { chatRouter } from "./modules/chat/route.js";
+import { fundingRouter } from "./modules/funding/route.js";
 export const app = express();
 app.use(express.json({ limit: "32kb" }));
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.use("/api/requests", requestsRouter);
 app.use("/api/contact", contactRouter);
 app.use("/api/chat", chatRouter);
+app.use("/api/funding", fundingRouter);
 app.use((_req, res) => {
   res.status(404).json({ error: "Not found" });
 });

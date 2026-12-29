@@ -8,9 +8,9 @@ function stripeClient() {
   return new Stripe(key);
 }
 
-export async function createFundingCheckout(contributor: CheckoutContributor, amountMinor: number) {
+export async function createFundingCheckout(contributor: CheckoutContributor, amountMinor: number, preview = false) {
   if (!Number.isSafeInteger(amountMinor) || amountMinor < 100 || amountMinor > 1000000)
-    throw new Error("Amount must be between 1 and 10,000 USD.");
+    throw new Error("Amount must be between 1 and 10,000 BDT.");
   const origin = process.env.CLIENT_URL;
   if (!origin) throw new Error("Client URL is not configured.");
   const stripe = stripeClient();
@@ -22,13 +22,13 @@ export async function createFundingCheckout(contributor: CheckoutContributor, am
     line_items: [{
       quantity: 1,
       price_data: {
-        currency: "usd",
+        currency: "bdt",
         unit_amount: amountMinor,
         product_data: { name: "Lifeline community contribution" },
       },
     }],
-    success_url: origin.replace(/\/$/, "") + "/funding?session_id={CHECKOUT_SESSION_ID}",
-    cancel_url: origin.replace(/\/$/, "") + "/funding",
+    success_url: origin.replace(/\/$/, "") + (preview ? "/funding?preview=returned" : "/funding?session_id={CHECKOUT_SESSION_ID}"),
+    cancel_url: origin.replace(/\/$/, "") + (preview ? "/funding?preview=canceled" : "/funding"),
   });
   if (!session.url) throw new Error("Checkout URL is unavailable.");
   return session.url;
@@ -40,7 +40,7 @@ type CompletedSession = Pick<Stripe.Checkout.Session,
 
 export function fundingFromSession(session: CompletedSession): FundingRecord | null {
   if (session.livemode || session.mode !== "payment" || session.payment_status !== "paid" ||
-      !session.amount_total || session.currency !== "usd" ||
+      !session.amount_total || session.currency !== "bdt" ||
       !session.client_reference_id || !session.metadata?.contributorName) return null;
   return {
     _id: session.id,
