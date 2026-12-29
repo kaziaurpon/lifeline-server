@@ -35,17 +35,33 @@ test("contact validates email and message length", () => {
     false,
   );
 });
-test("demo request list only contains public fields", async () => {
-  const rows = await pendingRequests();
-  assert.ok(rows.length > 0);
-  for (const r of rows) assert.equal("requesterEmail" in r, false);
+test("request list selects pending requests and returns public fields", async () => {
+  const db = { collection(name) {
+    assert.equal(name, "donationRequests");
+    return { find(filter) {
+      assert.deepEqual(filter, { status: "pending" });
+      return { toArray: async () => [{ id: "1", recipientName: "Sample", district: "Dhaka", upazila: "Dhamrai", bloodGroup: "A+", date: "2027-01-15", time: "10:30", requesterEmail: "private" }] };
+    }};
+  }};
+  const rows = await pendingRequests(db);
+  assert.equal(rows.length, 1);
+  assert.equal("requesterEmail" in rows[0], false);
 });
-test("demo search returns matching active donor fields", async () => {
-  const rows = await findDonors({
+test("search queries active donors with a public projection", async () => {
+  const filter = {
     bloodGroup: "A+",
     district: "Dhaka",
     upazila: "Dhamrai",
-  });
+  };
+  const db = { collection(name) {
+    assert.equal(name, "users");
+    return { find(query, options) {
+      assert.deepEqual(query, { ...filter, status: "active", role: "donor" });
+      assert.deepEqual(options.projection, { _id: 0, name: 1, bloodGroup: 1, district: 1, upazila: 1 });
+      return { toArray: async () => [{ name: "Sample", ...filter }] };
+    }};
+  }};
+  const rows = await findDonors(filter, db);
   assert.ok(rows.length > 0);
   for (const r of rows) {
     assert.equal(r.bloodGroup, "A+");
