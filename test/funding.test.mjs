@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {fundingFromSession} from "../dist/modules/funding/service.js";
 const session = {
   id:"cs_test_example", livemode:false, mode:"payment", payment_status:"paid",
-  amount_total:1250, currency:"usd", client_reference_id:"demo-user",
+  amount_total:1250, currency:"bdt", client_reference_id:"demo-user",
   metadata:{contributorName:"Demo Donor"}, created:1700000000
 };
 test("paid test checkout becomes a funding record",()=>{

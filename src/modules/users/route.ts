@@ -19,7 +19,7 @@ usersRouter.get("/", async (req, res) => {
   const filter = q.status ? { status: q.status } : {};
   const collection = await users();
   const [rows, total] = await Promise.all([
-    collection.find(filter, { projection: { name: 1, email: 1, image: 1, role: 1, status: 1 } })
+    collection.find(filter, { projection: { name: 1, email: 1, image: 1, role: 1, status: 1, bloodGroup: 1 } })
       .sort({ createdAt: -1 }).skip((q.page - 1) * 10).limit(10).toArray(),
     collection.countDocuments(filter),
   ]);

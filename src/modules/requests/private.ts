@@ -55,7 +55,10 @@ r.delete("/:id", requireUser, async (req, res) => {
 });
 r.post("/:id/donate", requireUser, async (req, res) => {
   if (res.locals.user.status !== "active") return fail(res, 403, "Blocked users cannot donate.");
-  const row = await acceptRequest(String(req.params.id), res.locals.user);
+  const existing = await find(String(req.params.id));
+  if (!existing) return fail(res, 404, "Request not found.");
+  if (existing.requesterEmail === res.locals.user.email) return fail(res, 400, "You cannot donate to your own request.");
+  const row = await acceptRequest(existing.id, res.locals.user);
   if (!row) return fail(res, 409, "This request is no longer pending.");
   res.json(row);
 });

@@ -18,11 +18,12 @@ test("MongoDB persistence and concurrent request workflow", {timeout:600000}, as
   try {
     const db = await database();
     const requester={name:"Demo Requester",email:"requester@example.com"};
-    const input={recipientName:"Demo Recipient",district:"Dhaka",upazila:"Dhamrai",hospital:"Demo Hospital",address:"Demo Road",bloodGroup:"A+",date:"2027-01-15",time:"10:30",message:"Scheduled procedure"};
+    const input={recipientName:"Demo Recipient",district:"Dhaka",upazila:"Dhamrai",hospital:"Demo Hospital",address:"Demo Road",bloodGroup:"A+",date:new Date(Date.now()+86400000).toISOString().slice(0,10),time:"10:30",message:"Scheduled procedure"};
     const created=await createRequest(input,requester);
     assert.equal(created.status,"pending");
     assert.equal((await pendingRequests()).length,1);
     await updateRequest(created.id,{...input,hospital:"Updated Hospital"});
+    assert.equal(await acceptRequest(created.id,requester),null);
     const attempts=await Promise.all([
       acceptRequest(created.id,{name:"Donor One",email:"one@example.com"}),
       acceptRequest(created.id,{name:"Donor Two",email:"two@example.com"}),
@@ -36,7 +37,7 @@ test("MongoDB persistence and concurrent request workflow", {timeout:600000}, as
     assert.equal(await db.collection("contacts").countDocuments(),1);
     await db.collection("users").insertOne({name:"Demo Donor",role:"donor",status:"active",bloodGroup:"A+",district:"Dhaka",upazila:"Dhamrai"});
     assert.equal((await findDonors({bloodGroup:"A+",district:"Dhaka",upazila:"Dhamrai"})).length,1);
-    await db.collection("funding").insertOne({_id:"cs_test_fixture",contributorId:"demo",contributorName:"Demo",amountMinor:100,currency:"usd",date:new Date()});
+    await db.collection("funding").insertOne({_id:"cs_test_fixture",contributorId:"demo",contributorName:"Demo",amountMinor:100,currency:"bdt",date:new Date()});
     assert.equal((await listFunding(1)).total,1);
   } finally {
     await closeDatabase();

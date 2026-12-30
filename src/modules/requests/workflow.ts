@@ -29,7 +29,7 @@ export async function updateRequest(id: string, input: unknown) {
 // A single conditional update lets only one concurrent acceptance succeed.
 export async function acceptRequest(id: string, donor: RequestParticipant) {
   return (await requestsCollection()).findOneAndUpdate(
-    { id, status: "pending" },
+    { id, status: "pending", requesterEmail: { $ne: donor.email } },
     { $set: { status: "inprogress", donorName: donor.name, donorEmail: donor.email, updatedAt: new Date() } },
     { returnDocument: "after", projection: { _id: 0 } },
   );
