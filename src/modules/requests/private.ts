@@ -18,8 +18,19 @@ r.post("/", requireUser, async (req, res) => {
   if (res.locals.user.status !== "active") return fail(res, 403, "Blocked users cannot create requests.");
   res.status(201).json(await createRequest(req.body, res.locals.user));
 });
-r.get("/mine", requireUser, async (_req, res) => {
-  res.json(await listRequests(1, 1000, undefined, res.locals.user.email));
+const query = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(10),
+  status: z.enum(["pending", "inprogress", "done", "canceled"]).optional(),
+});
+r.get("/mine", requireUser, async (req, res) => {
+  const q = query.parse(req.query);
+  res.json(await listRequests(q.page, q.limit, q.status, res.locals.user.email));
+});
+r.get("/all", requireUser, async (req, res) => {
+  if (!["admin", "volunteer"].includes(res.locals.user.role)) return fail(res, 403, "Not allowed.");
+  const q = query.parse(req.query);
+  res.json(await listRequests(q.page, q.limit, q.status));
 });
 r.get("/:id", requireUser, async (req, res) => {
   const row = await find(String(req.params.id));
