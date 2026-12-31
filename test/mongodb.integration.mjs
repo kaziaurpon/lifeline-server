@@ -4,7 +4,7 @@ import {resolve} from "node:path";
 import {MongoMemoryServer} from "mongodb-memory-server-core";
 import {database,closeDatabase} from "../dist/lib/database.js";
 import {saveContact} from "../dist/modules/contact/service.js";
-import {createRequest,acceptRequest,finishRequest,listRequests,updateRequest,deleteRequest} from "../dist/modules/requests/workflow.js";
+import {createRequest,acceptRequest,finishRequest,listRequests,updateRequest,deleteRequest,updateVolunteerStatus} from "../dist/modules/requests/workflow.js";
 import {findDonors,pendingRequests} from "../dist/modules/requests/service.js";
 import {listFunding} from "../dist/modules/funding/service.js";
 
@@ -32,6 +32,16 @@ test("MongoDB persistence and concurrent request workflow", {timeout:600000}, as
     assert.equal((await pendingRequests()).length,0);
     assert.equal((await finishRequest(created.id,"done")).status,"done");
     assert.equal((await listRequests(1,10,"done")).total,1);
+    const reset=await updateVolunteerStatus(created.id,"pending");
+    assert.equal(reset.status,"pending");
+    assert.equal("donorName" in reset,false);
+    assert.equal("donorEmail" in reset,false);
+    const manualInProgress=await updateVolunteerStatus(created.id,"inprogress");
+    assert.equal(manualInProgress.status,"inprogress");
+    assert.equal("donorName" in manualInProgress,false);
+    assert.equal("donorEmail" in manualInProgress,false);
+    assert.equal((await updateVolunteerStatus(created.id,"done")).status,"done");
+    assert.equal((await updateVolunteerStatus(created.id,"canceled")).status,"canceled");
     assert.equal((await deleteRequest(created.id)).deletedCount,1);
     await saveContact({name:"Demo Tester",email:"test@example.com",message:"Example message",createdAt:new Date()});
     assert.equal(await db.collection("contacts").countDocuments(),1);

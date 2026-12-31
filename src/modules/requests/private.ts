@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireUser } from "../../lib/auth.js";
 import { database } from "../../lib/database.js";
 import type { DonationRequest } from "./model.js";
-import { acceptRequest, createRequest, deleteRequest, finishRequest, listRequests, updateRequest } from "./workflow.js";
+import { acceptRequest, createRequest, deleteRequest, finishRequest, listRequests, updateRequest, updateVolunteerStatus } from "./workflow.js";
 
 export const privateRequestsRouter = Router();
 const r = privateRequestsRouter;
@@ -12,6 +12,8 @@ const find = async (id: string) =>
   (await database()).collection<DonationRequest>("donationRequests").findOne({ id }, { projection: { _id: 0 } });
 const owns = (res: Response, row: DonationRequest) =>
   row.requesterEmail === res.locals.user.email || res.locals.user.role === "admin";
+export const canEditOrDeleteRequest = (user: { email: string; role: string }, row: DonationRequest) =>
+  user.role !== "volunteer" && (row.requesterEmail === user.email || user.role === "admin");
 const fail = (res: Response, code: number, error: string) => void res.status(code).json({ error });
 
 r.post("/", requireUser, async (req, res) => {
@@ -43,13 +45,13 @@ r.get("/:id", requireUser, async (req, res) => {
 r.put("/:id", requireUser, async (req, res) => {
   const row = await find(String(req.params.id));
   if (!row) return fail(res, 404, "Request not found.");
-  if (!owns(res, row)) return fail(res, 403, "You cannot edit this request.");
+  if (!canEditOrDeleteRequest(res.locals.user, row)) return fail(res, 403, "You cannot edit this request.");
   res.json(await updateRequest(row.id, req.body));
 });
 r.delete("/:id", requireUser, async (req, res) => {
   const row = await find(String(req.params.id));
   if (!row) return fail(res, 404, "Request not found.");
-  if (!owns(res, row)) return fail(res, 403, "You cannot delete this request.");
+  if (!canEditOrDeleteRequest(res.locals.user, row)) return fail(res, 403, "You cannot delete this request.");
   await deleteRequest(row.id);
   res.json({ ok: true });
 });
@@ -63,10 +65,16 @@ r.post("/:id/donate", requireUser, async (req, res) => {
   res.json(row);
 });
 r.patch("/:id/status", requireUser, async (req, res) => {
-  const { status } = z.object({ status: z.enum(["done", "canceled"]) }).parse(req.body);
+  const { status } = z.object({ status: z.enum(["pending", "inprogress", "done", "canceled"]) }).parse(req.body);
   const row = await find(String(req.params.id));
   if (!row) return fail(res, 404, "Request not found.");
-  if (!owns(res, row) && res.locals.user.role !== "volunteer") return fail(res, 403, "Not allowed.");
+  if (res.locals.user.role === "volunteer") {
+    const updated = await updateVolunteerStatus(row.id, status);
+    if (!updated) return fail(res, 404, "Request not found.");
+    return res.json(updated);
+  }
+  if (!owns(res, row)) return fail(res, 403, "Not allowed.");
+  if (status !== "done" && status !== "canceled") return fail(res, 400, "Only in-progress requests can be marked done or canceled.");
   const updated = await finishRequest(row.id, status);
   if (!updated) return fail(res, 409, "Only in-progress requests can be updated.");
   res.json(updated);

@@ -6,6 +6,7 @@ import {
   pendingRequests,
   findDonors,
 } from "../dist/modules/requests/service.js";
+import { canEditOrDeleteRequest } from "../dist/modules/requests/private.js";
 test("search requires a valid blood group and location", () => {
   assert.equal(
     searchSchema.safeParse({
@@ -34,6 +35,13 @@ test("contact validates email and message length", () => {
     contactSchema.safeParse({ name: "T", email: "bad", message: "Hi" }).success,
     false,
   );
+});
+test("volunteers cannot edit or delete requests, including their own", () => {
+  const row = { requesterEmail: "volunteer@example.com" };
+  assert.equal(canEditOrDeleteRequest({ email: "volunteer@example.com", role: "volunteer" }, row), false);
+  assert.equal(canEditOrDeleteRequest({ email: "donor@example.com", role: "donor" }, row), false);
+  assert.equal(canEditOrDeleteRequest({ email: "volunteer@example.com", role: "donor" }, row), true);
+  assert.equal(canEditOrDeleteRequest({ email: "admin@example.com", role: "admin" }, row), true);
 });
 test("request list selects pending requests and returns public fields", async () => {
   const db = { collection(name) {

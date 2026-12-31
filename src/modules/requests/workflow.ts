@@ -43,6 +43,16 @@ export async function finishRequest(id: string, status: "done" | "canceled") {
   );
 }
 
+export async function updateVolunteerStatus(id: string, status: DonationRequest["status"]) {
+  const update = {
+    $set: { status, updatedAt: new Date() },
+    ...(status === "pending" ? { $unset: { donorName: "", donorEmail: "" } as const } : {}),
+  };
+  return (await requestsCollection()).findOneAndUpdate(
+    { id }, update, { returnDocument: "after", projection: { _id: 0 } },
+  );
+}
+
 export async function deleteRequest(id: string) {
   return (await requestsCollection()).deleteOne({ id });
 }
