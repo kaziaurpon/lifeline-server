@@ -75,7 +75,6 @@ Set the values in .env for your local environment. Keep the file out of Git.
 | STRIPE_SECRET_KEY | Stripe test-mode integration |
 | GEMINI_API_KEY | Gemini donation guide integration |
 | GEMINI_MODEL | Optional model override for the guide |
-| IMGBB_API_KEY | Image hosting integration |
 | PORT | Optional local port, defaults to 4000 |
 
 The client and server should use the same MongoDB database. Optional integrations need their corresponding values before those features can be used.
